@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WILL SHE SAY YES?</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bangers&family=Baloo+2:wght@500;700;800&family=Space+Mono:wght@700&display=swap');
+
+  :root{
+    --cream:#fff7e0;
+    --ink:#1c1c1c;
+    --yellow:#ffd23f;
+    --sky:#4fc3f7;
+    --coral:#ff6f59;
+    --mint:#36d399;
+    --grape:#9b6bff;
+    --shadow:#1c1c1c;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(circle, rgba(28,28,28,0.07) 1.5px, transparent 1.6px) 0 0/22px 22px,
+      linear-gradient(180deg, #fff1c7 0%, #ffe9a8 40%, #ffd9d0 100%);
+    font-family:'Baloo 2', sans-serif;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow-x:hidden;
+    position:relative;
+    padding:24px;
+    color:var(--ink);
+  }
+
+  .doodle{
+    position:fixed;
+    font-size:26px;
+    opacity:0.85;
+    animation:bob ease-in-out infinite;
+    pointer-events:none;
+    user-select:none;
+  }
+  @keyframes bob{
+    0%,100%{ transform:translateY(0) rotate(-6deg); }
+    50%{ transform:translateY(-18px) rotate(6deg); }
+  }
+
+  .stage{
+    position:relative;
+    z-index:2;
+    width:100%;
+    max-width:480px;
+  }
+
+  .marquee{
+    text-align:center;
+    font-family:'Bangers', cursive;
+    font-size:30px;
+    letter-spacing:0.04em;
+    color:var(--coral);
+    -webkit-text-stroke:1.5px var(--ink);
+    text-stroke:1.5px var(--ink);
+    transform:rotate(-2deg);
+    margin-bottom:14px;
+    text-shadow:3px 3px 0 rgba(28,28,28,0.15);
+  }
+
+  .card{
+    position:relative;
+    background:var(--cream);
+    border-radius:26px;
+    padding:36px 28px 30px;
+    text-align:center;
+    min-height:420px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    border:4px solid var(--ink);
+    box-shadow: 10px 10px 0 var(--ink);
+  }
+
+  .badge{
+    position:absolute;
+    top:-22px;
+    right:-14px;
+    background:var(--yellow);
+    border:3px solid var(--ink);
+    border-radius:50%;
+    width:64px;
+    height:64px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Bangers', cursive;
+    font-size:13px;
+    line-height:1.1;
+    transform:rotate(12deg);
+    box-shadow:4px 4px 0 var(--ink);
+    text-align:center;
+  }
+
+  .eyebrow{
+    font-family:'Space Mono', monospace;
+    text-transform:uppercase;
+    letter-spacing:0.15em;
+    font-size:10.5px;
+    color:var(--grape);
+    font-weight:700;
+    margin-bottom:10px;
+  }
+
+  .progress{
+    display:flex;
+    justify-content:center;
+    gap:7px;
+    margin-bottom:20px;
+  }
+  .dot{
+    width:14px;height:14px;
+    border-radius:50%;
+    border:2px solid var(--ink);
+    background:var(--cream);
+    transition:all 0.3s ease;
+  }
+  .dot.active{ background:var(--coral); transform:scale(1.25); }
+  .dot.done{ background:var(--mint); }
+
+  h1{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size:24px;
+    color:var(--ink);
+    margin:0 0 6px;
+    line-height:1.3;
+  }
+
+  .bubble{
+    position:relative;
+    background:white;
+    border:3px solid var(--ink);
+    border-radius:16px;
+    padding:10px 14px;
+    margin:16px auto 22px;
+    max-width:90%;
+    font-family:'Space Mono', monospace;
+    font-size:12.5px;
+    line-height:1.5;
+    min-height:20px;
+    opacity:0;
+    transition:opacity 0.2s ease;
+  }
+  .bubble::after{
+    content:'';
+    position:absolute;
+    left:50%;
+    bottom:-12px;
+    transform:translateX(-50%);
+    border-width:10px 8px 0 8px;
+    border-style:solid;
+    border-color:var(--ink) transparent transparent transparent;
+  }
+  .bubble::before{
+    content:'';
+    position:absolute;
+    left:50%;
+    bottom:-8px;
+    transform:translateX(-50%);
+    border-width:8px 6px 0 6px;
+    border-style:solid;
+    border-color:white transparent transparent transparent;
+    z-index:1;
+  }
+
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    align-items:center;
+    position:relative;
+    min-height:120px;
+    justify-content:center;
+  }
+  .options.relative{ position:relative; }
+
+  .row-extra{
+    display:flex;
+    gap:12px;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+
+  button.opt{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size:18px;
+    padding:14px 30px;
+    border-radius:14px;
+    border:3px solid var(--ink);
+    cursor:pointer;
+    transition: transform 0.15s ease, left 0.18s ease, top 0.18s ease, box-shadow 0.15s ease;
+    box-shadow:5px 5px 0 var(--ink);
+  }
+  button.opt:active{ transform:translate(2px,2px); box-shadow:3px 3px 0 var(--ink); }
+
+  .opt-win{
+    background:var(--mint);
+    color:#06281c;
+    font-size:21px;
+    padding:16px 44px;
+    animation:pulseYes 1.6s ease-in-out infinite;
+  }
+  @keyframes pulseYes{
+    0%,100%{ transform:scale(1); }
+    50%{ transform:scale(1.045); }
+  }
+
+  .opt-neutral{
+    background:var(--sky);
+    color:#072433;
+  }
+
+  .opt-lose{
+    background:white;
+    color:var(--ink);
+  }
+
+  .opt.runaway{ position:absolute; }
+
+  .final{
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    gap:12px;
+    position:relative;
+  }
+  .final.show{ display:flex; }
+  .quizbody.hide{ display:none; }
+
+  .final h1{ font-size:25px; }
+  .trophy{
+    font-size:54px;
+    animation:spinPop 1s ease-in-out infinite;
+  }
+  @keyframes spinPop{
+    0%,100%{ transform:scale(1) rotate(0deg); }
+    50%{ transform:scale(1.2) rotate(8deg); }
+  }
+
+  .restart{
+    margin-top:6px;
+    background:var(--yellow);
+    border:3px solid var(--ink);
+    padding:10px 20px;
+    border-radius:999px;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size:13px;
+    color:var(--ink);
+    cursor:pointer;
+    box-shadow:4px 4px 0 var(--ink);
+    transition:transform 0.15s ease;
+  }
+  .restart:active{ transform:translate(2px,2px); box-shadow:2px 2px 0 var(--ink); }
+
+  .score{
+    font-family:'Space Mono', monospace;
+    font-size:10.5px;
+    color:#7a6a4a;
+    margin-top:18px;
+  }
+
+  #confettiCanvas{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:5;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confettiCanvas"></canvas>
+
+<div class="stage">
+  <div class="marquee">WILL SHE SAY YES?</div>
+
+  <div class="card" id="card">
+    <div class="badge">100%<br>GUARANTEED<br>YES</div>
+
+    <div class="quizbody" id="quizbody">
+      <div class="eyebrow">tap wisely</div>
+      <div class="progress" id="progress"></div>
+      <h1 id="question">Loading...</h1>
+      <div class="bubble" id="quip"></div>
+      <div class="options" id="options"></div>
+      <div class="score" id="dodgeCounter"></div>
+    </div>
+
+    <div class="final" id="final">
+      <div class="trophy">🎉</div>
+      <h1>IT'S OFFICIAL.<br>You're obsessed with Dinesh.</h1>
+      <div class="bubble" id="finalQuip" style="opacity:1;"></div>
+      <button class="restart" id="restartBtn">play again →</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const NAME = "Dinesh";
+
+/*
+  option types:
+  - "win"      -> the obvious correct answer, big green pulsing button, always shown
+  - "lose"     -> wrong answer, runs away then surrenders
+  - "neutral"  -> also advances (no wrong answer for this question)
+*/
+const questions = [
+  {
+    q: `Do you love ${NAME}?`,
+    options: [
+      { label: "YES 💚", type: "win", quip: "Correct! The records will reflect this." },
+      { label: "No", type: "lose", quips: [
+        "Bold lie detected. Try the big green button.",
+        `Even your phone autocorrect knows you mean "yes."`,
+        "That's not a no, that's a typo. Fix it."
+      ]}
+    ]
+  },
+  {
+    q: `Does ${NAME} have main character energy?`,
+    options: [
+      { label: "YES 💚", type: "win", quip: "Obviously. Next question is basically a formality." },
+      { label: "No", type: "lose", quips: [
+        "Plot twist: you're wrong. Try again.",
+        "The script says you tap Yes here.",
+        "No is just Yes wearing a disguise. See through it."
+      ]}
+    ]
+  },
+  {
+    q: `Would you trust ${NAME} with the aux cord?`,
+    options: [
+      { label: "YES 💚", type: "win", quip: "A bond built on trust and good playlists." },
+      { label: "No", type: "lose", quips: [
+        "Imagine doubting THAT taste in music.",
+        "No music tonight then. Tragic. Reconsider.",
+        "The aux is crying. Pick Yes."
+      ]}
+    ]
+  },
+  {
+    q: `When are you planning to say "I love you too, ${NAME}"?`,
+    options: [
+      { label: "Today", type: "win", quip: "Look at that — perfect timing." },
+      { label: "Thursday", type: "neutral", quip: "Bold of you to make him wait. Respect... though Today hits different 👀" },
+      { label: "Never", type: "lose", quips: [
+        "'Never' is just 'Today' that's still warming up.",
+        "Statistically impossible. Pick a real answer.",
+        "The universe rejects this option. Try again."
+      ]}
+    ]
+  },
+  {
+    q: `On a scale of obsessed to extremely obsessed, how do you feel about ${NAME}?`,
+    options: [
+      { label: "Obsessed", type: "neutral", quip: "Aw, only obsessed? We can work with that." },
+      { label: "Extremely obsessed", type: "win", quip: "Now THAT'S the energy we came for." }
+    ]
+  },
+  {
+    q: `If ${NAME} showed up right now, would you drop everything?`,
+    options: [
+      { label: "YES 💚", type: "win", quip: "Knew it. Bags packed, heart ready." },
+      { label: "No", type: "lose", quips: [
+        "Sure, and pigs would also fly. Try again.",
+        "Your face says otherwise. Pick Yes.",
+        "Even gravity disagrees with this answer."
+      ]}
+    ]
+  },
+  {
+    q: `Final question — say yes to ${NAME} forever?`,
+    options: [
+      { label: "YES 💚", type: "win", quip: "Forever, signed and sealed." },
+      { label: "No", type: "lose", quips: [
+        "There is no escape. Only Yes.",
+        "The 'No' button has actually retired. Tap Yes.",
+        "We both know how this ends. Yes it is."
+      ]}
+    ]
+  }
+];
+
+let current = 0;
+let dodgeCount = 0;
+
+const card = document.getElementById('card');
+const progress = document.getElementById('progress');
+const questionEl = document.getElementById('question');
+const quipEl = document.getElementById('quip');
+const optionsEl = document.getElementById('options');
+const dodgeCounter = document.getElementById('dodgeCounter');
+const quizbody = document.getElementById('quizbody');
+const finalEl = document.getElementById('final');
+const finalQuip = document.getElementById('finalQuip');
+const restartBtn = document.getElementById('restartBtn');
+
+function buildProgress(){
+  progress.innerHTML = '';
+  questions.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === current ? ' active' : i < current ? ' done' : '');
+    progress.appendChild(d);
+  });
+}
+
+function showQuip(el, text){
+  el.style.opacity = 0;
+  setTimeout(() => {
+    el.textContent = text;
+    el.style.opacity = 1;
+  }, 120);
+}
+
+function advance(){
+  current++;
+  if(current >= questions.length){
+    showFinal();
+  } else {
+    loadQuestion();
+  }
+}
+
+function showFinal(){
+  quizbody.classList.add('hide');
+  finalEl.classList.add('show');
+  finalQuip.textContent = `Wrong answers survived: ${dodgeCount}. Outcome: inevitable.`;
+  burstConfetti();
+}
+
+function loadQuestion(){
+  buildProgress();
+  questionEl.textContent = questions[current].q;
+  quipEl.textContent = '';
+  quipEl.style.opacity = 0;
+  dodgeCounter.textContent = dodgeCount > 0 ? `wrong answers survived: ${dodgeCount}` : '';
+  optionsEl.innerHTML = '';
+  optionsEl.classList.remove('relative');
+
+  // Always render the win option first/prominently
+  const opts = questions[current].options;
+  const winOpt = opts.find(o => o.type === 'win');
+  const otherOpts = opts.filter(o => o.type !== 'win');
+
+  if(winOpt) optionsEl.appendChild(makeButton(winOpt));
+
+  if(otherOpts.length){
+    const row = document.createElement('div');
+    row.className = 'row-extra';
+    otherOpts.forEach(opt => row.appendChild(makeButton(opt)));
+    optionsEl.appendChild(row);
+  }
+}
+
+function makeButton(opt){
+  const btn = document.createElement('button');
+  btn.className = 'opt opt-' + opt.type;
+  btn.textContent = opt.label;
+  btn.dataset.clicks = '0';
+  btn.addEventListener('click', () => onOptionClick(btn, opt));
+  return btn;
+}
+
+function onOptionClick(btn, opt){
+  if(opt.type === 'win' || opt.type === 'neutral'){
+    showQuip(quipEl, opt.quip);
+    setTimeout(advance, 2200);
+    return;
+  }
+
+  // type === 'lose'
+  let clicks = parseInt(btn.dataset.clicks, 10) + 1;
+  btn.dataset.clicks = clicks;
+  dodgeCount++;
+  dodgeCounter.textContent = `wrong answers survived: ${dodgeCount}`;
+
+  const quips = opt.quips;
+  showQuip(quipEl, quips[(clicks - 1) % quips.length]);
+
+  // little shake on the whole card for comic effect
+  card.style.transition = 'transform 0.08s ease';
+  card.style.transform = 'rotate(-1deg)';
+  setTimeout(() => { card.style.transform = 'rotate(1deg)'; }, 80);
+  setTimeout(() => { card.style.transform = 'rotate(0deg)'; }, 160);
+
+  if(clicks <= 2){
+    optionsEl.classList.add('relative');
+    btn.parentElement.style.position = 'relative';
+    const parentRect = btn.parentElement.getBoundingClientRect();
+    const btnRect = btn.getBoundingClientRect();
+
+    if(!btn.classList.contains('runaway')){
+      btn.classList.add('runaway');
+      btn.style.left = (btnRect.left - parentRect.left) + 'px';
+      btn.style.top = (btnRect.top - parentRect.top) + 'px';
+    }
+
+    const maxX = Math.max(0, btn.parentElement.clientWidth - btnRect.width - 10);
+    const maxY = 60;
+    const newX = Math.random() * maxX;
+    const newY = (Math.random() * maxY) - (maxY/2);
+
+    btn.style.left = newX + 'px';
+    btn.style.top = newY + 'px';
+  } else {
+    btn.textContent = 'ok fine 🫠';
+    btn.style.transform = 'scale(0.82)';
+    btn.style.opacity = '0.55';
+    btn.disabled = true;
+    setTimeout(() => {
+      showQuip(quipEl, "That's the spirit. Go on, tap the green button.");
+    }, 300);
+  }
+}
+
+restartBtn.addEventListener('click', () => {
+  current = 0;
+  dodgeCount = 0;
+  finalEl.classList.remove('show');
+  quizbody.classList.remove('hide');
+  loadQuestion();
+});
+
+// floating background doodles (fun, not pink-heavy)
+const emojis = ['✨','⭐','🎉','😏','💫','🎈'];
+for(let i=0; i<14; i++){
+  const el = document.createElement('div');
+  el.className = 'doodle';
+  el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+  el.style.left = Math.random()*100 + 'vw';
+  el.style.top = Math.random()*100 + 'vh';
+  el.style.animationDuration = (3 + Math.random()*4) + 's';
+  el.style.animationDelay = (Math.random()*4) + 's';
+  el.style.fontSize = (16 + Math.random()*16) + 'px';
+  document.body.appendChild(el);
+}
+
+/* ---- lightweight confetti burst for the finale (no external libs) ---- */
+const canvas = document.getElementById('confettiCanvas');
+const ctx = canvas.getContext('2d');
+function resizeCanvas(){
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+let particles = [];
+const colors = ['#ffd23f','#ff6f59','#36d399','#4fc3f7','#9b6bff'];
+
+function burstConfetti(){
+  particles = [];
+  const count = 140;
+  for(let i=0; i<count; i++){
+    particles.push({
+      x: canvas.width/2,
+      y: canvas.height*0.35,
+      vx: (Math.random()-0.5) * 14,
+      vy: (Math.random()-1.4) * 14,
+      size: 5 + Math.random()*6,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      rot: Math.random()*360,
+      vrot: (Math.random()-0.5) * 14,
+      life: 0
+    });
+  }
+  requestAnimationFrame(animateConfetti);
+}
+
+function animateConfetti(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  let alive = false;
+  particles.forEach(p => {
+    p.life++;
+    p.vy += 0.35; // gravity
+    p.x += p.vx;
+    p.y += p.vy;
+    p.rot += p.vrot;
+    if(p.life < 160 && p.y < canvas.height + 40){
+      alive = true;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot * Math.PI/180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size*0.6);
+      ctx.restore();
+    }
+  });
+  if(alive){
+    requestAnimationFrame(animateConfetti);
+  } else {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
